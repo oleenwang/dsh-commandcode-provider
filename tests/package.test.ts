@@ -147,7 +147,7 @@ test('the client manifest contains only live client graph edges', () => {
   assert.equal(pkg.devDependencies?.['@deepseek-ai/dsh-client-connection'], undefined)
 })
 
-test('only the client-seeded UI peers are optional, and each stays a development package', () => {
+test('the optional peers are the client-seeded UI peers plus the shared kit, and each stays a development package', () => {
   // The Web frontend hands every client bundle a module table — shell seeds plus
   // the modules a mounted Client row provides; since dsh `0.2.3-alpha.4`, React
   // comes from the `@deepseek-ai/dsh-client-ui-react` row instead of the shell —
@@ -173,6 +173,7 @@ test('only the client-seeded UI peers are optional, and each stays a development
   assert.deepEqual(optional, [
     '@deepseek-ai/dsh-client-ui-primitives',
     '@deepseek-ai/dsh-client-ui-slots',
+    'dsh-provider-kit',
     'react',
   ])
   for (const name of optional) {

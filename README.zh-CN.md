@@ -259,7 +259,7 @@ Command Code 可以让请求只经由「不留存提示词与回复、也不用�
 
 ## 共享 provider kit
 
-本插件还会通过 [`dsh-provider-kit`](https://github.com/oleenwang/dsh-provider-kit) 描述自己。该 kit 是一份与具体厂商无关的契约：任何 DeepSeek Harness 的 LLM provider 只需按同一套词汇自述，共享面板就能用同一份渲染逻辑展示所有 provider。kit 是**同级依赖**（`dsh-provider-kit@^0.1.0`），需与本插件一同安装。
+本插件还会通过 [`dsh-provider-kit`](https://github.com/oleenwang/dsh-provider-kit) 描述自己。该 kit 是一份与具体厂商无关的契约：任何 DeepSeek Harness 的 LLM provider 只需按同一套词汇自述，共享面板就能用同一份渲染逻辑展示所有 provider。kit 是**可选同级依赖**（`dsh-provider-kit@^0.1.0`）：插件通过惰性 `import()` 加载它，而不是静态引入，因此未安装 kit 的 profile 依然能正常启动本 provider——只是不发布共享快照，并在日志里留一条说明。等 kit 上架到 registry 后，可选同级依赖会自动安装，同一段代码无需改动即可开始发布。
 
 插件加载时以 `commandcode` 为 provider id 注册契约，卸载时注销。发布出去的内容全部是插件本来就知道的事实，不为 kit 另外编造：
 

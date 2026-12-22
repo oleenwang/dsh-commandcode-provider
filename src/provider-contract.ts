@@ -25,17 +25,14 @@
  * @module dsh-commandcode-provider/provider-contract
  */
 
-import {
-  PROVIDER_CONTRACT_VERSION,
-  ProviderRegistrationError,
-  registerProvider,
-  type ProviderAccount,
-  type CredentialSource,
-  type ProviderContract,
-  type ProviderModel,
-  type QuotaSnapshot,
-  type QuotaWindow,
-  type RegistrationDisposer,
+import type {
+  ProviderAccount,
+  CredentialSource,
+  ProviderContract,
+  ProviderModel,
+  QuotaSnapshot,
+  QuotaWindow,
+  RegistrationDisposer,
 } from 'dsh-provider-kit'
 import type { CommandCodeAccountSlot, ResolvedAccount } from './accounts.ts'
 import type { CommandCodeUsageReport } from './usage-types.ts'
@@ -45,6 +42,30 @@ import type { CommandCodeModelPrice } from './price-types.ts'
 
 /** The provider id this plugin publishes under; matches the route name. */
 export const COMMAND_CODE_PROVIDER_ID = 'commandcode'
+
+/**
+ * The shared kit, loaded at runtime.
+ *
+ * The kit is an OPTIONAL dependency: a profile that has not installed it must
+ * still boot this provider. The module is therefore fetched lazily and a
+ * failure is reported as "no kit", never as a broken plugin. Once the kit is
+ * published to a registry, the optional peer in `package.json` installs it
+ * automatically and this path succeeds without any code change.
+ */
+export type ProviderKitModule = typeof import('dsh-provider-kit')
+
+/**
+ * Fetch the shared kit, or report that it is absent.
+ *
+ * @returns the kit module, or `undefined` when it cannot be loaded.
+ */
+export async function loadProviderKit(): Promise<ProviderKitModule | undefined> {
+  try {
+    return await import('dsh-provider-kit')
+  } catch {
+    return undefined
+  }
+}
 
 /** One catalog row, reduced to what the contract needs. */
 export interface CommandCodeContractModel {
@@ -200,15 +221,20 @@ function priceOf(modelId: string, rows: readonly CommandCodeModelPrice[]): Comma
  * Build the provider contract for this plugin.
  *
  * The returned object carries only the methods this provider can honestly
- * answer; `usage` is deliberately absent (see the module comment).
+ * answer; `usage` is deliberately absent (see the module comment). The kit
+ * module is passed in rather than imported, because the kit is optional and
+ * the contract revision must come from the very kit build that will read it.
  */
-export function createProviderContract(deps: CommandCodeProviderContractDeps): ProviderContract {
+export function createProviderContract(
+  deps: CommandCodeProviderContractDeps,
+  kit: ProviderKitModule,
+): ProviderContract {
   const providerId = deps.providerId ?? COMMAND_CODE_PROVIDER_ID
   const identity = { id: providerId, title: 'Command Code' }
 
   return {
     identity,
-    contractVersion: PROVIDER_CONTRACT_VERSION,
+    contractVersion: kit.PROVIDER_CONTRACT_VERSION,
 
     async accounts(): Promise<ProviderAccount[]> {
       const resolved = await deps.describeAccounts()
@@ -275,24 +301,28 @@ export function createProviderContract(deps: CommandCodeProviderContractDeps): P
 /**
  * Publish this provider's contract into the shared registry.
  *
- * The registry is process-wide and holds AT MOST ONE registration per
- * provider id, while a DSH process may mount this plugin once per profile.
- * The second mount therefore keeps the FIRST registration -- which reads the
- * live config of whichever instance is serving -- instead of throwing during
- * plugin load and taking the whole provider down with it. The duplicate
- * mount's disposer is a no-op, so unmounting it does not withdraw the
- * registration the first mount still owns.
+ * The kit is optional, so a missing kit is NOT an error: the function then
+ * resolves to `undefined` and the plugin keeps working without a shared
+ * snapshot. The registry itself is process-wide and holds AT MOST ONE
+ * registration per provider id, while a DSH process may mount this plugin
+ * once per profile. The second mount therefore keeps the FIRST registration --
+ * which reads the live config of whichever instance is serving -- instead of
+ * throwing during plugin load and taking the whole provider down with it. The
+ * duplicate mount's disposer is a no-op, so unmounting it does not withdraw
+ * the registration the first mount still owns.
  *
- * @returns a disposer that withdraws the publication; calling it twice is a
- *   no-op.
+ * @returns a disposer that withdraws the publication, or `undefined` when the
+ *   kit is not installed. Calling a disposer twice is a no-op.
  */
-export function registerCommandCodeProvider(
+export async function registerCommandCodeProvider(
   deps: CommandCodeProviderContractDeps,
-): RegistrationDisposer {
+): Promise<RegistrationDisposer | undefined> {
+  const kit = await loadProviderKit()
+  if (kit === undefined) return undefined
   try {
-    return registerProvider(createProviderContract(deps))
+    return kit.registerProvider(createProviderContract(deps, kit))
   } catch (error) {
-    if (error instanceof ProviderRegistrationError && /already registered/.test(error.message)) {
+    if (error instanceof kit.ProviderRegistrationError && /already registered/.test(error.message)) {
       return () => undefined
     }
     throw error

@@ -377,13 +377,39 @@ export function apply(ctx: Context, config: Config): void {
   // withdrawn on unload, so a profile that unmounts the plugin leaves no
   // stale registration behind. The adapter is additive -- the plugin's own
   // UI and request path are untouched.
-  const providerContractDisposer = registerCommandCodeProvider({
-    slots: () => slots(),
-    describeAccounts: () => pool.describeAccounts(),
-    usageReports: () => usageReports(),
-    listAnalysisModels: () => adapter.listAnalysisModels(),
-  })
-  ctx.effect(() => () => providerContractDisposer(), 'dsh-commandcode-provider: provider contract')
+  //
+  // The kit is OPTIONAL, so it is fetched lazily: the plugin must boot on a
+  // profile that has not installed it. The registration therefore settles
+  // after this synchronous setup has finished, and the effect below owns the
+  // cleanup either way.
+  ctx.effect(() => {
+    let disposer: (() => void) | undefined
+    let cancelled = false
+    void registerCommandCodeProvider({
+      slots: () => slots(),
+      describeAccounts: () => pool.describeAccounts(),
+      usageReports: () => usageReports(),
+      listAnalysisModels: () => adapter.listAnalysisModels(),
+    }).then((registered) => {
+      if (registered === undefined) {
+        ctx.logger.info(
+          'dsh-commandcode-provider: dsh-provider-kit is not installed; the shared provider snapshot stays empty',
+        )
+        return
+      }
+      if (cancelled) {
+        registered()
+        return
+      }
+      disposer = registered
+    }).catch((error: unknown) => {
+      ctx.logger.warn(`dsh-commandcode-provider: provider contract not published: ${String(error)}`)
+    })
+    return () => {
+      cancelled = true
+      disposer?.()
+    }
+  }, 'dsh-commandcode-provider: provider contract')
 
   // The /commandcode usage command rides the optional `commands` service: a
   // child fiber injects it, so it registers whenever the profile mounts

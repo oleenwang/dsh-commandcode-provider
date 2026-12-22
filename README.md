@@ -259,7 +259,9 @@ Command Code can serve a request only through upstreams that retain no prompts o
 
 ## Shared provider kit
 
-This plugin also publishes itself through [`dsh-provider-kit`](https://github.com/oleenwang/dsh-provider-kit), the protocol-neutral contract that lets any DeepSeek Harness LLM provider describe itself once, so a shared hub can render every provider from the same vocabulary. The kit is a **peer dependency** (`dsh-provider-kit@^0.1.0`): it must be installed alongside this plugin.
+This plugin also publishes itself through [`dsh-provider-kit`](https://github.com/oleenwang/dsh-provider-kit), the protocol-neutral contract that lets any DeepSeek Harness LLM provider describe itself once, so a shared hub can render every provider from the same vocabulary.
+
+The kit is an **optional peer dependency** (`dsh-provider-kit@^0.1.0`). The plugin reaches it through a lazy `import()`, never a static one, so a profile that has not installed the kit still boots this provider normally — it simply publishes no shared snapshot and logs a single informational line. Once the kit is available on a registry, the optional peer installs it automatically and the same code path starts publishing without any change here.
 
 The plugin registers a contract under the provider id `commandcode` when it loads and withdraws it when it unloads. Everything it publishes is a fact the plugin already knows — nothing is computed for the kit's sake:
 

@@ -13,15 +13,19 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 
 import { providerRegistry } from 'dsh-provider-kit'
+import * as providerKit from 'dsh-provider-kit'
 import {
   COMMAND_CODE_PROVIDER_ID,
   createProviderContract,
+  loadProviderKit,
   registerCommandCodeProvider,
   type CommandCodeProviderContractDeps,
 } from '../src/provider-contract.ts'
 import type { CommandCodeAccountSlot, ResolvedAccount } from '../src/accounts.ts'
 import type { CommandCodeAccountsReport } from '../src/usage-wire.ts'
 import { modelPriceTable } from '../src/model-prices.ts'
+import { readFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
 
 const RESET_AT = Date.UTC(2030, 0, 2, 3, 4, 5)
 
@@ -92,7 +96,7 @@ function deps(overrides: Partial<CommandCodeProviderContractDeps> = {}): Command
 }
 
 test('the contract identifies the provider and declares the supported revision', () => {
-  const contract = createProviderContract(deps())
+  const contract = createProviderContract(deps(), providerKit)
   assert.equal(contract.identity.id, COMMAND_CODE_PROVIDER_ID)
   assert.equal(contract.identity.id, 'commandcode')
   assert.equal(contract.identity.title, 'Command Code')
@@ -101,7 +105,7 @@ test('the contract identifies the provider and declares the supported revision',
 })
 
 test('every slot becomes an account, and an unresolvable one stays unknown', async () => {
-  const accounts = await createProviderContract(deps()).accounts!()
+  const accounts = await createProviderContract(deps(), providerKit).accounts!()
   assert.equal(accounts.length, 3)
   assert.deepEqual(accounts.map(account => account.id), ['default', 'account-2', 'account-3'])
   // A slot whose key never resolved is NOT "disabled" -- the provider simply
@@ -118,7 +122,7 @@ test('every slot becomes an account, and an unresolvable one stays unknown', asy
 })
 
 test('the quota mirrors the account card math, and an uncapped window stays uncapped', async () => {
-  const snapshots = await createProviderContract(deps()).quota!()
+  const snapshots = await createProviderContract(deps(), providerKit).quota!()
   // Only the account that actually published quota appears.
   assert.equal(snapshots.length, 1)
   const snapshot = snapshots[0]!
@@ -149,14 +153,14 @@ test('the quota mirrors the account card math, and an uncapped window stays unca
 test('an unreported monthly balance yields no monthly window at all', async () => {
   const unreported = structuredClone(REPORT)
   unreported.accounts[0]!.report.credits!.monthlyReported = false
-  const snapshots = await createProviderContract(deps({ usageReports: async () => unreported })).quota!()
+  const snapshots = await createProviderContract(deps({ usageReports: async () => unreported }), providerKit).quota!()
   const monthly = snapshots[0]!.windows.find(window => window.kind === 'month')
   // "Not reported" is not "nothing left": there is no window to draw.
   assert.equal(monthly, undefined)
 })
 
 test('the catalog carries the price table rates for priced models only', async () => {
-  const models = await createProviderContract(deps()).catalog!()
+  const models = await createProviderContract(deps(), providerKit).catalog!()
   assert.equal(models.length, 2)
   const priced = models[0]!
   const row = modelPriceTable().models.find(entry => entry.id === 'deepseek/deepseek-v4-pro')!
@@ -181,14 +185,15 @@ test('the catalog carries the price table rates for priced models only', async (
 test('usage is omitted rather than fabricated', () => {
   // The upstream publishes one aggregate per period, not a daily series, so
   // the method is absent and the shared UI shows an empty state.
-  assert.equal(createProviderContract(deps()).usage, undefined)
+  assert.equal(createProviderContract(deps(), providerKit).usage, undefined)
 })
 
-test('the disposer withdraws the registration', () => {
+test('the disposer withdraws the registration', async () => {
   const registry = providerRegistry()
   const id = 'commandcode-disposer-test'
   assert.equal(registry.has(id), false)
-  const dispose = registerCommandCodeProvider(deps({ providerId: id }))
+  const dispose = await registerCommandCodeProvider(deps({ providerId: id }))
+  assert.ok(dispose, 'the kit is installed, so a registration must be published')
   assert.equal(registry.has(id), true)
   dispose()
   assert.equal(registry.has(id), false)
@@ -197,11 +202,13 @@ test('the disposer withdraws the registration', () => {
   assert.equal(registry.has(id), false)
 })
 
-test('a second mount of the same provider id does not take the plugin down', () => {
+test('a second mount of the same provider id does not take the plugin down', async () => {
   const registry = providerRegistry()
   const id = 'commandcode-duplicate-test'
-  const first = registerCommandCodeProvider(deps({ providerId: id }))
-  const second = registerCommandCodeProvider(deps({ providerId: id }))
+  const first = await registerCommandCodeProvider(deps({ providerId: id }))
+  const second = await registerCommandCodeProvider(deps({ providerId: id }))
+  assert.ok(first)
+  assert.ok(second)
   assert.equal(registry.has(id), true)
   second()
   // The duplicate mount's disposer must not withdraw the first mount's
@@ -209,4 +216,20 @@ test('a second mount of the same provider id does not take the plugin down', () 
   assert.equal(registry.has(id), true)
   first()
   assert.equal(registry.has(id), false)
+})
+
+test('the kit is loaded lazily, so a profile without it still boots the plugin', async () => {
+  // The kit is an OPTIONAL peer. A static import would make the whole plugin
+  // fail to load on a profile that has not installed it, so the module must
+  // reach the kit only through a dynamic import.
+  const source = readFileSync(fileURLToPath(new URL('../src/provider-contract.ts', import.meta.url)), 'utf8')
+  const staticImports = source
+    .split('\n')
+    .filter(line => /^\s*import\s+(?!type\b)/.test(line) && /from\s+['"]dsh-provider-kit['"]/.test(line))
+  assert.deepEqual(staticImports, [], 'the kit must not be imported statically')
+
+  // The loader itself resolves the module when it is present.
+  const kit = await loadProviderKit()
+  assert.ok(kit, 'the kit is a devDependency, so the loader must find it')
+  assert.equal(typeof kit.registerProvider, 'function')
 })
