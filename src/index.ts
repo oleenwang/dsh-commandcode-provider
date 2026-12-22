@@ -60,6 +60,7 @@ import { DEFAULT_API_BASE } from './connection-defaults.ts'
 import { normalizeApiBase } from './api-routes.ts'
 import { registerRetryHooks } from './host-retry.ts'
 import { readAccountReports } from './account-reports.ts'
+import { registerCommandCodeProvider } from './provider-contract.ts'
 
 export {
   COMMAND_CODE_CLI_VERSION,
@@ -370,6 +371,19 @@ export function apply(ctx: Context, config: Config): void {
     return readAccountReports(scopedPool(connection), connection.accountSelection.slots,
       key => adapter.getUsage(key, connection, { todaySince }))
   }
+
+  // The shared provider kit: this plugin's accounts, quota and catalog in
+  // the protocol-neutral vocabulary a shared hub reads. Published on load and
+  // withdrawn on unload, so a profile that unmounts the plugin leaves no
+  // stale registration behind. The adapter is additive -- the plugin's own
+  // UI and request path are untouched.
+  const providerContractDisposer = registerCommandCodeProvider({
+    slots: () => slots(),
+    describeAccounts: () => pool.describeAccounts(),
+    usageReports: () => usageReports(),
+    listAnalysisModels: () => adapter.listAnalysisModels(),
+  })
+  ctx.effect(() => () => providerContractDisposer(), 'dsh-commandcode-provider: provider contract')
 
   // The /commandcode usage command rides the optional `commands` service: a
   // child fiber injects it, so it registers whenever the profile mounts

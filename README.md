@@ -257,6 +257,20 @@ Command Code can serve a request only through upstreams that retain no prompts o
 - **Automatic retries apply to the direct `commandcode` route** — bounded retries (including `REASONING_LIMIT`) and per-step budgets are scoped to `provider === 'commandcode'`. Wrapper providers (such as a custom hedging adapter delegating to `commandcode`) must declare their own `providerRetryPolicy()` if they want the same retry coverage.
 - The model catalog is browsable without a key; chat requests need one.
 
+## Shared provider kit
+
+This plugin also publishes itself through [`dsh-provider-kit`](https://github.com/oleenwang/dsh-provider-kit), the protocol-neutral contract that lets any DeepSeek Harness LLM provider describe itself once, so a shared hub can render every provider from the same vocabulary. The kit is a **peer dependency** (`dsh-provider-kit@^0.1.0`): it must be installed alongside this plugin.
+
+The plugin registers a contract under the provider id `commandcode` when it loads and withdraws it when it unloads. Everything it publishes is a fact the plugin already knows — nothing is computed for the kit's sake:
+
+- **Accounts** — one entry per configured account slot, with the slot's live rotation state (`active`, `cooldown`, `disabled`, or `unknown` for a slot whose key never resolved) and where its credential comes from (`settings` with the reference name, `settings` for a literal `config.apiKey`, `file` for the official CLI auth file).
+- **Quota** — the metered windows the billing endpoint published: the rolling 5-hour window, the weekly window and the monthly credit window, each with its reset time. A window whose cap is `0` is **uncapped** spend and is published with no limit, and a monthly balance the endpoint did not report produces no window at all rather than a spent one.
+- **Catalog** — the live model list with its context window, vision/reasoning flags and the prices from this plugin's own price table.
+
+Two things are deliberately **omitted** instead of being guessed: there is no `usage` series, because the upstream publishes one aggregate per period rather than a daily series, and no per-model `maxOutputTokens`, because the upstream publishes a single global output cap. The kit's rule is to omit an unsupported method rather than throw, so a shared UI shows an empty state instead of a wrong chart.
+
+The mapping lives in `src/provider-contract.ts` and is additive: the plugin's own settings page, account card and request path are untouched.
+
 ## Permissions & privacy
 
 - Chat, model listings, account usage and search use the configured gateway. The plugin uses host credentials and a local model cache, with the official CLI's `~/.commandcode/auth.json` as a fallback. Cost and model analytics read history within the host. When a usage sample is invalid, both use the latest valid sample from the same attempt. Missing usage stays unknown.

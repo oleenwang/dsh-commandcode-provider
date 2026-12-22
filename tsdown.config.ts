@@ -33,6 +33,10 @@ const lib = defineConfig({
       '@deepseek-ai/dsh-settings',
       '@deepseek-ai/dsh-typert-protocol',
       '@deepseek-ai/dsh-web',
+      // The shared provider kit stays external in the Host bundle: the
+      // registry lives on a `globalThis` symbol, so a bundled copy would be a
+      // SECOND registry and the plugin would vanish from the shared hub.
+      'dsh-provider-kit',
     ],
   },
 })
