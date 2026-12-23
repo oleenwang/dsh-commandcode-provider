@@ -37,23 +37,20 @@ jobs:
     env:
       RELEASE_TAG: ${{ inputs.tag }}
       NPM_DIST_TAG: ${{ inputs.dist_tag }}
+    defaults:
+      run:
+        working-directory: dsh-commandcode-provider
     steps:
-      - name: 校验运行分支与输入
-        run: |
-          node --input-type=module <<'NODE'
-          if (process.env.GITHUB_REF !== 'refs/heads/main') {
-            throw new Error('请从 main 分支运行发布工作流。')
-          }
-          if (!/^v\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/.test(process.env.RELEASE_TAG ?? '')) {
-            throw new Error('版本标签格式错误，请填写 v 开头的完整版本号。')
-          }
-          if (!/^[a-z][a-z0-9-]*$/.test(process.env.NPM_DIST_TAG ?? '')) {
-            throw new Error('npm 分发标签必须以小写字母开头，只能包含小写字母、数字和连字符。')
-          }
-          NODE
-
+      # 共享套件 dsh-provider-kit 以“兄弟目录”出现：本仓库通过
+      # `file:../dsh-provider-kit` 依赖它，`npm ci` 需要该相对路径存在。
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
+          path: dsh-provider-kit
+          repository: oleenwang/dsh-provider-kit
+          ref: main
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          path: dsh-commandcode-provider
           # 明确读取标签，避免把同名分支当成待发布版本。
           ref: refs/tags/${{ inputs.tag }}
           fetch-depth: 0
@@ -67,6 +64,20 @@ jobs:
 
       - name: 固定支持可信发布的 npm 版本
         run: npm install --global npm@11.21.0
+
+      - name: 校验运行分支与输入
+        run: |
+          node --input-type=module <<'NODE'
+          if (process.env.GITHUB_REF !== 'refs/heads/main') {
+            throw new Error('请从 main 分支运行发布工作流。')
+          }
+          if (!/^v\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/.test(process.env.RELEASE_TAG ?? '')) {
+            throw new Error('版本标签格式错误，请填写 v 开头的完整版本号。')
+          }
+          if (!/^[a-z][a-z0-9-]*$/.test(process.env.NPM_DIST_TAG ?? '')) {
+            throw new Error('npm 分发标签必须以小写字母开头，只能包含小写字母、数字和连字符。')
+          }
+          NODE
 
       - name: 校验版本、仓库与分发标签
         env:
@@ -101,6 +112,14 @@ jobs:
           }
           console.log(`待发布版本：${manifest.name}@${manifest.version}；分发标签：${process.env.NPM_DIST_TAG}`)
           NODE
+
+      # 套件必须先构建：它的入口全部指向 lib/，而 lib/ 不在 git 树里。
+      - name: Install the shared provider kit
+        working-directory: dsh-provider-kit
+        run: npm ci
+      - name: Build the shared provider kit
+        working-directory: dsh-provider-kit
+        run: npm run build
 
       - run: npm ci
       - run: npm run typecheck

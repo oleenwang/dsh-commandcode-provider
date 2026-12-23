@@ -25,9 +25,13 @@ export function verifyPackedExports(manifest, files) {
 function main() {
   const root = fileURLToPath(new URL('../', import.meta.url))
   const manifest = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'))
-  const packed = spawnSync(process.platform === 'win32' ? 'npm.cmd' : 'npm', ['pack', '--dry-run', '--json', '--ignore-scripts'], {
-    cwd: root, encoding: 'utf8',
-  })
+  // Windows cannot execute a `.cmd` file directly — `CreateProcess` needs a
+  // real executable — so on Windows the command goes through `cmd.exe`
+  // (`shell` option) as one string; elsewhere npm is spawned with an argument
+  // list. Without this the check dies with EINVAL before it ever packs.
+  const packed = process.platform === 'win32'
+    ? spawnSync('npm pack --dry-run --json --ignore-scripts', { cwd: root, encoding: 'utf8', shell: true })
+    : spawnSync('npm', ['pack', '--dry-run', '--json', '--ignore-scripts'], { cwd: root, encoding: 'utf8' })
   if (packed.error !== undefined) throw packed.error
   if (packed.status !== 0) throw new Error(packed.stderr || `打包检查退出 ${packed.status}`)
   // npm 10 runs this project's `prepare` (tsdown) even with --ignore-scripts,

@@ -13,7 +13,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
-import { join, relative } from 'node:path'
+import { join, relative, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import * as hostEntry from '../src/index.ts'
@@ -39,7 +39,21 @@ function stripComments(source: string): string {
 }
 
 const ALL_SRC_FILES = walkSourceFiles(SRC_ROOT)
-const CLIENT_SRC_FILES = ALL_SRC_FILES.filter((file) => relative(SRC_ROOT, file).startsWith('client/'))
+
+/**
+ * Repository-relative paths in POSIX form.
+ *
+ * `path.relative` returns native separators, so on Windows a client module
+ * reads as `client\usage.ts` and every `startsWith('client/')` guard silently
+ * matches nothing — the boundary checks below would then pass without ever
+ * inspecting a file. Normalizing the separator keeps those guards real on
+ * every platform.
+ */
+function posixRelative(from: string, to: string): string {
+  return relative(from, to).split(sep).join('/')
+}
+
+const CLIENT_SRC_FILES = ALL_SRC_FILES.filter((file) => posixRelative(SRC_ROOT, file).startsWith('client/'))
 
 test('Host entrypoint preserves public Harness loader exports', () => {
   assert.equal(hostEntry.name, 'llm-commandcode')
@@ -173,7 +187,7 @@ test('module and bundle boundaries stay intact', () => {
 
   const remoteAugmenters = CLIENT_SRC_FILES.filter((file) =>
     /interface\s+TypertRemoteNamespaceMap\b/.test(stripComments(readFileSync(file, 'utf8'))),
-  ).map((file) => relative(REPO_ROOT, file))
+  ).map((file) => posixRelative(REPO_ROOT, file))
   assert.deepEqual(
     remoteAugmenters,
     ['src/client/usage.ts'],

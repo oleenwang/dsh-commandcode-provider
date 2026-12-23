@@ -5,15 +5,49 @@ on:
     branches: [main]
   pull_request:
 
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: ubuntu-latest
+    # The engine matrix below downloads and loads every declared DSH release,
+    # so this job needs well over the default timeout; the cap exists so a
+    # stalled upstream download fails loudly instead of hanging forever.
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: dsh-commandcode-provider
     steps:
+      # 共享套件 dsh-provider-kit 必须以“兄弟目录”的形式出现：本仓库通过
+      # `file:../dsh-provider-kit` 依赖它，`npm ci` 需要这个相对路径真实存在。
+      # 两个仓库都 checkout 到命名子目录，于是 `../dsh-provider-kit` 与本地
+      # 生态布局完全一致。
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          path: dsh-provider-kit
+          repository: oleenwang/dsh-provider-kit
+          ref: main
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          path: dsh-commandcode-provider
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 24.22.3
           cache: npm
+          cache-dependency-path: dsh-commandcode-provider/package-lock.json
+      # 套件必须先构建：它的入口全部指向 lib/，而 lib/ 不在 git 树里，
+      # 没有它就没有 `import 'dsh-provider-kit'` 能解析到的类型与运行时。
+      - name: Install the shared provider kit
+        working-directory: dsh-provider-kit
+        run: npm ci
+      - name: Build the shared provider kit
+        working-directory: dsh-provider-kit
+        run: npm run build
       - run: npm ci
       - run: npm run typecheck
       - run: npm test

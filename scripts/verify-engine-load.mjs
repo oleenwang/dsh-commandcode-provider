@@ -119,9 +119,18 @@ function abort(message) {
   process.exit(2)
 }
 
-/** Run a child command, or throw with its output. */
+/**
+ * Run a child command, or throw with its output.
+ *
+ * Windows note: `CreateProcess` cannot execute a `.cmd` file directly, so a
+ * direct `spawnSync('npm.cmd', …)` dies with EINVAL before npm ever starts.
+ * On Windows the command therefore goes through `cmd.exe` (`shell: true`);
+ * elsewhere the argument list is passed straight through.
+ */
 function run(command, args, cwd) {
-  const result = spawnSync(command, args, { cwd, encoding: 'utf8', env: process.env })
+  const result = process.platform === 'win32'
+    ? spawnSync(command, args, { cwd, encoding: 'utf8', env: process.env, shell: true })
+    : spawnSync(command, args, { cwd, encoding: 'utf8', env: process.env })
   if (result.error !== undefined) throw result.error
   if (result.status !== 0) {
     throw new Error(`${command} ${args.join(' ')} failed with exit ${result.status}\n${result.stdout ?? ''}${result.stderr ?? ''}`)
@@ -320,7 +329,11 @@ function stageBundle(engineModules, scratch) {
   mkdirSync(modules, { recursive: true })
   for (const entry of readdirSync(engineModules)) {
     if (entry.startsWith('.')) continue
-    symlinkSync(join(engineModules, entry), join(modules, entry), 'dir')
+    // Windows: a `dir` symlink needs SeCreateSymbolicLink privilege (absent in
+    // ordinary accounts without Developer Mode), so use a directory junction
+    // there — it needs no extra privilege and resolves the same way.
+    const type = process.platform === 'win32' ? 'junction' : 'dir'
+    symlinkSync(join(engineModules, entry), join(modules, entry), type)
   }
   const target = join(modules, '@mars-sea', 'dsh-commandcode-provider')
   mkdirSync(dirname(target), { recursive: true })
@@ -1719,8 +1732,20 @@ async function verify(options) {
     }
     return report(engine.version)
   } finally {
-    if (scratch !== undefined && !options.keep) rmSync(scratch, { recursive: true, force: true })
-    if (installed !== undefined && !options.keep) rmSync(installed, { recursive: true, force: true })
+    // Cleanup is housekeeping, NOT part of the contract this check asserts:
+    // a scratch tree that refuses to delete (Windows file locks, antivirus,
+    // an open handle) must not turn a passing engine verdict into a failing
+    // run — and it must not hide the verdict either. So failures are reported
+    // and the run continues.
+    const remove = (path) => {
+      try {
+        rmSync(path, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 })
+      } catch (error) {
+        process.stderr.write(`  warn  could not remove the scratch tree ${path}: ${error.code ?? error.message}\n`)
+      }
+    }
+    if (scratch !== undefined && !options.keep) remove(scratch)
+    if (installed !== undefined && !options.keep) remove(installed)
   }
 }
 

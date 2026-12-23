@@ -12,8 +12,14 @@ const PNPM_VERSION = '10.34.5'
 const DESKTOP_PNPM_VERSION = '11.28.5'
 const repositoryDir = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const npmCache = join(repositoryDir, '.npm-cache')
-const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm'
-const npx = process.platform === 'win32' ? 'npx.cmd' : 'npx'
+// Windows cannot execute a `.cmd` file directly (`CreateProcess` needs a real
+// executable), so a direct `spawnSync('npm.cmd', …)` dies with EINVAL before
+// npm ever starts. Prefer the npm CLI entry point npm itself exports, and
+// fall back to `cmd.exe` through the shell on Windows.
+const npmExecPath = process.env.npm_execpath
+const npmCommand = npmExecPath ? process.execPath : (process.platform === 'win32' ? 'npm.cmd' : 'npm')
+const npmArgs = npmExecPath ? [npmExecPath] : []
+const npmShell = !npmExecPath && process.platform === 'win32'
 /** This checkout's own manifest: the peer assertion below is read from it, never hardcoded. */
 const manifest = JSON.parse(readFileSync(join(repositoryDir, 'package.json'), 'utf8'))
 
@@ -66,12 +72,24 @@ for (const version of declaredVersions) {
   }
 }
 
-/** Run a child command and return its captured streams or throw with diagnostics. */
+/**
+ * Run a child command and return its captured streams or throw with diagnostics.
+ *
+ * Windows note: `CreateProcess` cannot execute a `.cmd` file directly, so a
+ * direct `spawnSync('npm.cmd', …)` dies with EINVAL before npm ever starts.
+ * On Windows the command therefore goes through `cmd.exe` (`shell: true`);
+ * elsewhere the argument list is passed straight through.
+ */
 function run(command, args, cwd) {
   const result = spawnSync(command, args, {
     cwd,
     encoding: 'utf8',
     env: { ...process.env, npm_config_cache: npmCache },
+    // Windows note: `CreateProcess` cannot execute a `.cmd` file directly, so
+    // such a command has to go through `cmd.exe` (`shell: true`). Everything
+    // else — the npm CLI entry point, node, pnpm — is a real executable and
+    // is spawned with its argument list intact.
+    ...(process.platform === 'win32' && command.toLowerCase().endsWith('.cmd') ? { shell: true } : {}),
   })
   const output = `${result.stdout ?? ''}${result.stderr ?? ''}`
   if (result.error !== undefined) throw result.error
@@ -79,6 +97,23 @@ function run(command, args, cwd) {
     throw new Error(`${command} ${args.join(' ')} failed with exit ${result.status}\n${output}`)
   }
   return { stdout: result.stdout ?? '', stderr: result.stderr ?? '' }
+}
+
+/**
+ * Run npm with the platform-appropriate entry point.
+ *
+ * `npm exec --package=pnpm@<version> -- pnpm …` is what `npx` does, but npx is
+ * a separate executable that is not always on PATH (and on Windows it is a
+ * `.cmd` file that `CreateProcess` cannot execute directly). Driving it
+ * through npm keeps one entry point for both.
+ */
+function runNpm(args, cwd) {
+  return run(npmCommand, [...npmArgs, ...args], cwd)
+}
+
+/** Run pnpm at a pinned version through npm's own exec. */
+function runPnpm(version, args, cwd) {
+  return runNpm(['exec', '--yes', `--package=pnpm@${version}`, '--', 'pnpm', ...args], cwd)
 }
 
 /**
@@ -94,7 +129,7 @@ function packOnce() {
   const packDir = join(root, 'pack')
   mkdirSync(packDir)
   try {
-    const packOutput = run(npm, [
+    const packOutput = runNpm([
       'pack',
       '--ignore-scripts',
       '--json',
@@ -125,9 +160,7 @@ function verifyIsolatedInstall(tarball, version) {
     }, null, 2)}\n`)
     writeFileSync(join(consumerDir, '.npmrc'), 'node-linker=hoisted\nside-effects-cache=false\n')
 
-    const installResult = run(npx, [
-      '--yes',
-      `pnpm@${PNPM_VERSION}`,
+    const installResult = runPnpm(PNPM_VERSION, [
       'add',
       tarball,
       ...requiredHarnessPeers.map((name) => `${name}@${version}`),
@@ -176,9 +209,7 @@ function verifyNonEmptyDesktopProfileInstall(tarball) {
       },
     }, null, 2)}\n`)
     writeFileSync(join(consumerDir, '.npmrc'), 'node-linker=hoisted\nside-effects-cache=false\n')
-    run(npx, [
-      '--yes',
-      `pnpm@${DESKTOP_PNPM_VERSION}`,
+    runPnpm(DESKTOP_PNPM_VERSION, [
       'install',
       '--lockfile-only',
       '--ignore-scripts',

@@ -5,15 +5,38 @@ on:
     branches: [main]
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   npm-audit:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: dsh-commandcode-provider
     steps:
+      # `npm ci` 会解析 `file:../dsh-provider-kit`，所以共享套件必须以兄弟目录存在。
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          path: dsh-provider-kit
+          repository: oleenwang/dsh-provider-kit
+          ref: main
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          path: dsh-commandcode-provider
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 24.9.0
           cache: npm
+          cache-dependency-path: dsh-commandcode-provider/package-lock.json
+      # 套件本身也要能安装：它的入口指向 lib/，不构建就没有可解析的类型。
+      - name: Install the shared provider kit
+        working-directory: dsh-provider-kit
+        run: npm ci
+      - name: Build the shared provider kit
+        working-directory: dsh-provider-kit
+        run: npm run build
       - run: npm ci
       # 本包的运行时依赖为空（`dependencies: []`），发布产物不带任何第三方运行时包，
       # 所以阻断项只看生产依赖。开发工具链（tsdown → tinyglobby／fdir → picomatch）目前
