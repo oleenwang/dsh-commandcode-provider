@@ -67,7 +67,7 @@ test('cordis.patch.yml pins the scoped quoted package name and settings id', () 
   assert.match(patch, /^\s*-\s*id:\s*llm-commandcode\s*$/m)
   // Unquoted `@` starts a YAML reserved indicator and fails parsing; unscoped
   // names fail pnpm resolution on boot.
-  assert.match(patch, /^\s*name:\s*"@mars-sea\/dsh-commandcode-provider"\s*$/m)
+  assert.match(patch, /^\s*name:\s*"@oleenwang\/dsh-commandcode-provider"\s*$/m)
   assert.match(patch, /^\s*apiKeyEnv:\s*COMMANDCODE_API_KEY\s*$/m)
 })
 

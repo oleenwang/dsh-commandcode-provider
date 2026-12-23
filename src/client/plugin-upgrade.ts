@@ -25,7 +25,7 @@ export type PluginUpdateState =
 
 // Updating this bundle can unmount its own Client module. Keep just the operation
 // and its result in the current tab, so the next module instance can render them.
-const storeKey = Symbol.for('@mars-sea/dsh-commandcode-provider/update-state/v1')
+const storeKey = Symbol.for('@oleenwang/dsh-commandcode-provider/update-state/v1')
 
 export function pluginUpdateStore(tab?: Window): SnapshotStore<PluginUpdateState> {
   const owner = tab as (Window & { [storeKey]?: SnapshotStore<PluginUpdateState> }) | undefined

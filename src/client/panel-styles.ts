@@ -23,7 +23,7 @@
  * (`PAGE_CSS_ID`); the two ids must also stay DISTINCT, since they key two
  * separate style tags and a shared id would make the second injection a no-op.
  */
-export const PANEL_CSS_ID = '@mars-sea/dsh-commandcode-provider/CommandCodePanel.module.css'
+export const PANEL_CSS_ID = '@oleenwang/dsh-commandcode-provider/CommandCodePanel.module.css'
 
 /** The panel stylesheet. */
 export const PANEL_CSS = `

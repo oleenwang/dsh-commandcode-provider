@@ -197,7 +197,7 @@ test('the published manifest keeps the bundle eligible for dsh plugin updates', 
   // 安装方式（registry / link:）属于用户 profile，仓库无法断言；这里只钉死发布清单
   // 能守住的字段，避免改清单时静默失去「可更新」资格。依据：dsh-plugin-manager
   // `updateRefusal` / `versionFacts` 与 `listVersions` / `updateBundle`。
-  assert.equal(pkg.name, '@mars-sea/dsh-commandcode-provider')
+  assert.equal(pkg.name, '@oleenwang/dsh-commandcode-provider')
   assert.match(pkg.version ?? '', BARE_VERSION, 'version must be a bare semver for updateRefusal')
   assert.equal(pkg.dsh?.bundle?.patch, './cordis.patch.yml')
   assert.ok(pkg.engines?.dsh, 'engines.dsh decides whether a newer version can be installed')

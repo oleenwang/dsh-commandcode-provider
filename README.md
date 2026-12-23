@@ -8,7 +8,7 @@
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg?style=flat-square)](https://github.com/Mars-Sea/dsh-commandcode-provider/pulls)
 [![CI](https://github.com/Mars-Sea/dsh-commandcode-provider/actions/workflows/ci.yml/badge.svg)](https://github.com/Mars-Sea/dsh-commandcode-provider/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![npm](https://img.shields.io/badge/npm-@mars--sea%2Fdsh--commandcode--provider-blue.svg)](https://www.npmjs.com/package/@mars-sea/dsh-commandcode-provider)
+[![npm](https://img.shields.io/badge/npm-@oleenwang%2Fdsh--commandcode--provider-blue.svg)](https://www.npmjs.com/package/@oleenwang/dsh-commandcode-provider)
 
 Unofficial [DeepSeek Harness](https://deepseek-harness.github.io/deepseek-harness/) LLM provider plugin for **Command Code**, ported from [pi-commandcode-provider](https://github.com/patlux/pi-commandcode-provider) (MIT).
 
@@ -20,8 +20,8 @@ Unofficial [DeepSeek Harness](https://deepseek-harness.github.io/deepseek-harnes
 |---|---|
 | Verified engines | dsh `0.2.2-rc.1` through `0.2.2-rc.5`, and `0.3.0-alpha.1`, `0.3.0-rc.1`, `0.3.0-rc.2`, `0.3.0-rc.3`, `0.3.0-rc.4` |
 | Node.js | **`>=24.9`** — raised from 22 in 0.16.0, see [Node.js 24.9 or newer](#nodejs-249-or-newer-is-required) |
-| Install — web | `dsh plugin --profile web add @mars-sea/dsh-commandcode-provider@latest` |
-| Install — terminal | `dsh plugin --profile dsh-tui add @mars-sea/dsh-commandcode-provider@latest` |
+| Install — web | `dsh plugin --profile web add @oleenwang/dsh-commandcode-provider@latest` |
+| Install — terminal | `dsh plugin --profile dsh-tui add @oleenwang/dsh-commandcode-provider@latest` |
 | Config file | `$DSH_HOME/settings.yaml` → `llm-commandcode:` |
 | API key env | `COMMANDCODE_API_KEY` |
 | Usage dashboard | `/commandcode` |
@@ -60,7 +60,7 @@ Unofficial [DeepSeek Harness](https://deepseek-harness.github.io/deepseek-harnes
 ## Install
 
 ```sh
-dsh plugin --profile web add @mars-sea/dsh-commandcode-provider@latest
+dsh plugin --profile web add @oleenwang/dsh-commandcode-provider@latest
 ```
 
 The current source admits DSH **`>=0.2.2-rc.1 <0.2.3-0`** and **`>=0.3.0-alpha.1 <0.3.1-0`**. Profiles on previously supported `0.2.1` RC or `0.2.2` alpha versions can use the `0.18.4` maintenance release. The `0.2.3-alpha.*` pre-releases are not supported. The ten tested versions (`0.2.2-rc.1` through `0.2.2-rc.5`, plus `0.3.0-alpha.1`, `0.3.0-rc.1`, `0.3.0-rc.2`, `0.3.0-rc.3` and `0.3.0-rc.4`) are recorded in `dsh.compatibility.dshReleases`.
@@ -75,7 +75,7 @@ The supported DSH release lines require Node.js 24.9 or newer.
 
 **Older dsh releases** are no longer supported: the last plugin release for dsh 0.1.7 is `0.11.17`, for 0.1.2–0.1.6 it is `0.11.11`, and for the 0.5.0-era line `0.9.1` — all installed by exact version, none maintained.
 
-> **pnpm 11 holds back new releases.** `minimumReleaseAge` defaults to 1440 minutes, so a version published less than a day ago is skipped and `@latest` resolves to the *previous* release — silently, with a success exit code. To install a release from the last 24 hours, name it exactly: `@mars-sea/dsh-commandcode-provider@0.11.15`. This applies to every profile, including the terminal UI below.
+> **pnpm 11 holds back new releases.** `minimumReleaseAge` defaults to 1440 minutes, so a version published less than a day ago is skipped and `@latest` resolves to the *previous* release — silently, with a success exit code. To install a release from the last 24 hours, name it exactly: `@oleenwang/dsh-commandcode-provider@0.11.15`. This applies to every profile, including the terminal UI below.
 
 > **DSH Desktop 0.2.2-rc.5 (`pnpm 11.28.5`) with other plugins installed.** Older plugin releases (`<=0.19.2`) declared inequality peer ranges (`>=0.2.2-rc.1 <0.2.3-0`), which `pnpm 11.28.5` rewrites without prerelease tags when merging peers with other plugins, failing with `ERR_PNPM_NO_MATCHING_VERSION`. Install a newer release (which uses exact-version peer disjunctions), or as a workaround install with `pnpm@12` in `~/.dsh/profiles/desktop`.
 
@@ -88,8 +88,8 @@ The supported DSH release lines require Node.js 24.9 or newer.
 **CLI (fallback)** — same tag as the install, then restart the web app. Each profile updates separately, because the terminal UI owns its own plugin list:
 
 ```sh
-dsh plugin --profile web update @mars-sea/dsh-commandcode-provider@latest
-dsh plugin --profile dsh-tui update @mars-sea/dsh-commandcode-provider@latest
+dsh plugin --profile web update @oleenwang/dsh-commandcode-provider@latest
+dsh plugin --profile dsh-tui update @oleenwang/dsh-commandcode-provider@latest
 ```
 
 > `dsh plugin update` is a pnpm passthrough, not the host's plugin-update path; `minimumReleaseAge` above can silently skip a fresh release there too, so name an exact version when needed.
@@ -116,7 +116,7 @@ Sign-in captures the gateway and credential reference at the start. If the gatew
 **Each dsh profile owns its own plugin list**, so the web install does not reach the terminal — add the plugin to the `dsh-tui` profile as well, pinned to an exact version (within 24 hours of a release a bare name resolves to the previous build, leaving a fresh install with no `/settings` → Command Code page and no `commandcode` models):
 
 ```sh
-dsh plugin --profile dsh-tui add @mars-sea/dsh-commandcode-provider@latest
+dsh plugin --profile dsh-tui add @oleenwang/dsh-commandcode-provider@latest
 ```
 
 Then pick the provider in the model selector, or name it directly:
@@ -282,7 +282,7 @@ The mapping lives in `src/provider-contract.ts` and is additive: the plugin's ow
 ## Disabling / uninstalling
 
 - **Disable** without removing: edit your profile's `cordis.patch.yml` and comment out (or remove) the `llm-commandcode` row, or set `disabled: true`, then restart.
-- **Uninstall** completely: `dsh plugin --profile web remove @mars-sea/dsh-commandcode-provider`. Your API key in the dsh credential store and `~/.commandcode/auth.json` are left untouched.
+- **Uninstall** completely: `dsh plugin --profile web remove @oleenwang/dsh-commandcode-provider`. Your API key in the dsh credential store and `~/.commandcode/auth.json` are left untouched.
 
 ## Development
 
@@ -300,7 +300,7 @@ The package exports the plugin root, `/client`, `/locale/*.json`, and `/package.
 
 ## Community & feedback
 
-[GitHub Repository](https://github.com/Mars-Sea/dsh-commandcode-provider) · [GitHub Releases](https://github.com/Mars-Sea/dsh-commandcode-provider/releases) · [npm Package](https://www.npmjs.com/package/@mars-sea/dsh-commandcode-provider) · [Linux.do 社区](https://linux.do/)
+[GitHub Repository](https://github.com/Mars-Sea/dsh-commandcode-provider) · [GitHub Releases](https://github.com/Mars-Sea/dsh-commandcode-provider/releases) · [npm Package](https://www.npmjs.com/package/@oleenwang/dsh-commandcode-provider) · [Linux.do 社区](https://linux.do/)
 
 ## License
 

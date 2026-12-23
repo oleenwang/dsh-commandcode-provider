@@ -201,7 +201,7 @@ test('schema rejects a plan with a wrong-typed monthlyCredits', () => {
 })
 
 test('the shared descriptor targets the commandcodeUsage service endpoint', () => {
-  assert.equal(USAGE_REPORT_DESCRIPTOR.id, `@mars-sea/dsh-commandcode-provider#${USAGE_REPORT_ENDPOINT}`)
+  assert.equal(USAGE_REPORT_DESCRIPTOR.id, `@oleenwang/dsh-commandcode-provider#${USAGE_REPORT_ENDPOINT}`)
   assert.equal(USAGE_REPORT_DESCRIPTOR.service, 'commandcodeUsage')
   assert.equal(USAGE_REPORT_DESCRIPTOR.namespace, 'commandcode')
   assert.equal(USAGE_REPORT_DESCRIPTOR.method, 'report')
@@ -331,7 +331,7 @@ test('models schema rejects a malformed catalog', () => {
 })
 
 test('models descriptor targets the commandcodeUsage service and models method', () => {
-  assert.equal(MODELS_DESCRIPTOR.id, `@mars-sea/dsh-commandcode-provider#${MODELS_ENDPOINT}`)
+  assert.equal(MODELS_DESCRIPTOR.id, `@oleenwang/dsh-commandcode-provider#${MODELS_ENDPOINT}`)
   assert.equal(MODELS_DESCRIPTOR.service, 'commandcodeUsage')
   assert.equal(MODELS_DESCRIPTOR.namespace, 'commandcode')
   assert.equal(MODELS_DESCRIPTOR.method, 'models')
@@ -391,7 +391,7 @@ test('prices schema rejects a malformed table', () => {
 })
 
 test('prices descriptor targets the commandcodeUsage service and prices method', () => {
-  assert.equal(PRICES_DESCRIPTOR.id, `@mars-sea/dsh-commandcode-provider#${PRICES_ENDPOINT}`)
+  assert.equal(PRICES_DESCRIPTOR.id, `@oleenwang/dsh-commandcode-provider#${PRICES_ENDPOINT}`)
   assert.equal(PRICES_DESCRIPTOR.service, 'commandcodeUsage')
   assert.equal(PRICES_DESCRIPTOR.namespace, 'commandcode')
   assert.equal(PRICES_DESCRIPTOR.method, 'prices')

@@ -11,6 +11,10 @@
  *
  *   VERIFY_DRY_RUN=1 node --import tsx scripts/verify-messages-live.mjs
  *   node --import tsx scripts/verify-messages-live.mjs
+ *
+ * 账户套餐可能不含 Claude 模型（网关会回 permission_error / MODEL_NOT_IN_PLAN），
+ * 此时用 VERIFY_MODEL 指定套餐内可用的模型，例如：
+ *   VERIFY_MODEL=deepseek/deepseek-v4-flash node --import tsx scripts/verify-messages-live.mjs
  */
 import assert from 'node:assert/strict'
 import { deflateSync } from 'node:zlib'
@@ -25,7 +29,7 @@ import { randomUUID } from 'node:crypto'
 const DRY = process.env.VERIFY_DRY_RUN === '1'
 const KEY = DRY ? 'dry-run-key' : resolveAuthFileApiKey()
 if (!KEY) throw new Error('No Command Code credential is configured')
-const MODEL = 'claude-sonnet-5-5'
+const MODEL = process.env.VERIFY_MODEL || 'claude-sonnet-5-5'
 const BASE = 'https://api.commandcode.ai'
 
 const cacheDir = mkdtempSync(join(tmpdir(), 'cc-messages-verify-'))

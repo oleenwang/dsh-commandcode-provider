@@ -9,7 +9,7 @@
 
 ## 开始使用
 
-1. 安装：`dsh plugin --profile web add @mars-sea/dsh-commandcode-provider@latest`
+1. 安装：`dsh plugin --profile web add @oleenwang/dsh-commandcode-provider@latest`
 2. 准备 API key：在设置页点「登录 Command Code」走官方授权流程，或粘贴在 [Keys 设置页](https://commandcode.ai/mars-sea/settings/keys) 创建的 key，或 `export COMMANDCODE_API_KEY="user_..."`。
 3. 在 **设置 → Command Code** 里配置账户与模型显示；`/model` 会列出带标注的 Command Code 目录。
 

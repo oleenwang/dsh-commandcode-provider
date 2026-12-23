@@ -9,7 +9,7 @@
 
 ## Getting started
 
-1. Install: `dsh plugin --profile web add @mars-sea/dsh-commandcode-provider@latest`
+1. Install: `dsh plugin --profile web add @oleenwang/dsh-commandcode-provider@latest`
 2. Get an API key: click **Sign in to Command Code** on the settings page for the official authorization flow, paste a key created on the [Keys page](https://commandcode.ai/mars-sea/settings/keys), or `export COMMANDCODE_API_KEY="user_..."`.
 3. Configure accounts and model visibility under **Settings → Command Code**; `/model` lists the annotated Command Code catalog.
 

@@ -335,7 +335,7 @@ test('设置页使用宿主提供的可安装版本和源，在确认后调用�
   assert.equal(face.openPluginDetails(), false)
   assert.equal(await face.findPluginUpdate(signal), undefined)
 
-  const bundleName = '@mars-sea/dsh-commandcode-provider'
+  const bundleName = '@oleenwang/dsh-commandcode-provider'
   const opened: string[] = []
   const mount = ctx.reflect.provide('pluginNavigation', { openBundle: (name: string) => { opened.push(name) } })
   let listed = false

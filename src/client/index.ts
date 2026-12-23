@@ -61,7 +61,7 @@ function injectCss(id: string, css: string): () => void {
     return () => {}
   }
   const tag = document.createElement('style')
-  tag.dataset.plugin = '@mars-sea/dsh-commandcode-provider'
+  tag.dataset.plugin = '@oleenwang/dsh-commandcode-provider'
   tag.dataset.pluginCss = id
   tag.textContent = css
   document.head.appendChild(tag)

@@ -335,7 +335,7 @@ function stageBundle(engineModules, scratch) {
     const type = process.platform === 'win32' ? 'junction' : 'dir'
     symlinkSync(join(engineModules, entry), join(modules, entry), type)
   }
-  const target = join(modules, '@mars-sea', 'dsh-commandcode-provider')
+  const target = join(modules, '@oleenwang', 'dsh-commandcode-provider')
   mkdirSync(dirname(target), { recursive: true })
   // COPIED, never linked: Node resolves a symlinked package's imports from its
   // realpath, which is exactly the resolution that hid the bug.
@@ -350,7 +350,7 @@ async function checkLink(engineModules, scratch) {
   const staged = stageBundle(engineModules, scratch)
   const probe = join(scratch, 'probe.mjs')
   writeFileSync(probe, [
-    `const mod = await import('@mars-sea/dsh-commandcode-provider')`,
+    `const mod = await import('@oleenwang/dsh-commandcode-provider')`,
     `process.stdout.write(JSON.stringify({`,
     `  name: mod.name,`,
     `  inject: mod.inject,`,

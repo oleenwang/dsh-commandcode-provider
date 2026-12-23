@@ -83,7 +83,7 @@ export const SERVICE_STATUS_LAG_WARN_MS = 2 * 60 * 60 * 1000
 export const SERVICE_STATUS_STALE_MS = 24 * 60 * 60 * 1000
 
 /** The `localStorage` key holding the last successful snapshot. */
-export const SERVICE_STATUS_CACHE_KEY = '@mars-sea/dsh-commandcode-provider/service-status'
+export const SERVICE_STATUS_CACHE_KEY = '@oleenwang/dsh-commandcode-provider/service-status'
 
 /** The service verdict the page publishes. */
 export type ServiceLevel = 'up' | 'degraded' | 'down' | 'unknown'

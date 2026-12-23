@@ -17,7 +17,7 @@
  * @module dsh-commandcode-provider/client/page-styles
  */
 
-export const PAGE_CSS_ID = '@mars-sea/dsh-commandcode-provider/CommandCodeSettingsPage.module.css'
+export const PAGE_CSS_ID = '@oleenwang/dsh-commandcode-provider/CommandCodeSettingsPage.module.css'
 
 export const PAGE_CSS = `
 /* The host's .options column has 24px bottom padding and renders exactly

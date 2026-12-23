@@ -1,6 +1,6 @@
 # AGENTS.md
 
-`@mars-sea/dsh-commandcode-provider` is a DeepSeek Harness LLM provider bundle (`src/index.ts` Host entry, `src/client/index.ts` Web client entry, built to `lib/`).
+`@oleenwang/dsh-commandcode-provider` is a DeepSeek Harness LLM provider bundle (`src/index.ts` Host entry, `src/client/index.ts` Web client entry, built to `lib/`).
 
 ## Rules
 - Preserve unrelated worktree changes.

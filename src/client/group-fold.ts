@@ -31,7 +31,7 @@ export const DEFAULT_FOLD_STATE: FoldState = {
 }
 
 /** The `localStorage` key holding the serialized {@link FoldState}. */
-export const FOLD_STATE_KEY = '@mars-sea/dsh-commandcode-provider/settings-fold'
+export const FOLD_STATE_KEY = '@oleenwang/dsh-commandcode-provider/settings-fold'
 
 /**
  * Read a stored value back. Anything unusable — absent, not JSON, not an

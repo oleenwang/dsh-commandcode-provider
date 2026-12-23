@@ -52,7 +52,7 @@ test('isNewerVersion is strictly greater-than', () => {
 })
 
 test('parseLatestVersion accepts the registry manifest and rejects junk', () => {
-  assert.equal(parseLatestVersion({ name: '@mars-sea/dsh-commandcode-provider', version: '0.8.0' }), '0.8.0')
+  assert.equal(parseLatestVersion({ name: '@oleenwang/dsh-commandcode-provider', version: '0.8.0' }), '0.8.0')
   assert.throws(() => parseLatestVersion(null))
   assert.throws(() => parseLatestVersion('0.8.0'))
   assert.throws(() => parseLatestVersion({}))
@@ -222,7 +222,7 @@ test('checkForUpdate survives failures and keeps a previously learned version', 
 
 test('fetchLatestVersion parses the manifest over the wire shape', async () => {
   const fetchImpl = makeFetch(async () =>
-    okResponse({ name: '@mars-sea/dsh-commandcode-provider', version: '1.2.3' }))
+    okResponse({ name: '@oleenwang/dsh-commandcode-provider', version: '1.2.3' }))
   assert.equal(await fetchLatestVersion(fetchImpl), '1.2.3')
   await assert.rejects(fetchLatestVersion(makeFetch(async () => ({ ok: false, status: 404 }) as unknown as Response)))
 })

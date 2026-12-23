@@ -8,7 +8,7 @@
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg?style=flat-square)](https://github.com/Mars-Sea/dsh-commandcode-provider/pulls)
 [![CI](https://github.com/Mars-Sea/dsh-commandcode-provider/actions/workflows/ci.yml/badge.svg)](https://github.com/Mars-Sea/dsh-commandcode-provider/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![npm](https://img.shields.io/badge/npm-@mars--sea%2Fdsh--commandcode--provider-blue.svg)](https://www.npmjs.com/package/@mars-sea/dsh-commandcode-provider)
+[![npm](https://img.shields.io/badge/npm-@oleenwang%2Fdsh--commandcode--provider-blue.svg)](https://www.npmjs.com/package/@oleenwang/dsh-commandcode-provider)
 
 非官方 [DeepSeek Harness](https://deepseek-harness.github.io/deepseek-harness/) 的 LLM provider 插件，用于 **Command Code**，移植自 [pi-commandcode-provider](https://github.com/patlux/pi-commandcode-provider)（MIT 协议）。
 
@@ -20,8 +20,8 @@
 |---|---|
 | 已验证引擎 | dsh `0.2.2-rc.1` 至 `0.2.2-rc.5`，以及 `0.3.0-alpha.1`、`0.3.0-rc.1`、`0.3.0-rc.2`、`0.3.0-rc.3`、`0.3.0-rc.4` |
 | Node.js | **`>=24.9`** —— 0.16.0 起从 22 提高，见[需要 Node.js 24.9 或更高版本](#需要-nodejs-249-或更高版本) |
-| 安装 —— 网页端 | `dsh plugin --profile web add @mars-sea/dsh-commandcode-provider@latest` |
-| 安装 —— 终端端 | `dsh plugin --profile dsh-tui add @mars-sea/dsh-commandcode-provider@latest` |
+| 安装 —— 网页端 | `dsh plugin --profile web add @oleenwang/dsh-commandcode-provider@latest` |
+| 安装 —— 终端端 | `dsh plugin --profile dsh-tui add @oleenwang/dsh-commandcode-provider@latest` |
 | 配置文件 | `$DSH_HOME/settings.yaml` → `llm-commandcode:` |
 | API key 环境变量 | `COMMANDCODE_API_KEY` |
 | 用量面板 | `/commandcode` |
@@ -60,7 +60,7 @@
 ## 安装
 
 ```sh
-dsh plugin --profile web add @mars-sea/dsh-commandcode-provider@latest
+dsh plugin --profile web add @oleenwang/dsh-commandcode-provider@latest
 ```
 
 当前源码准入 DSH **`>=0.2.2-rc.1 <0.2.3-0`** 和 **`>=0.3.0-alpha.1 <0.3.1-0`**。使用早期受支持的 `0.2.1` RC 或 `0.2.2` Alpha 时可使用 `0.18.4` 维护版。`0.2.3-alpha.*` 预发布版不受支持。十个实测版本（`0.2.2-rc.1` 至 `0.2.2-rc.5`，以及 `0.3.0-alpha.1`、`0.3.0-rc.1`、`0.3.0-rc.2`、`0.3.0-rc.3`、`0.3.0-rc.4`）记录在 `dsh.compatibility.dshReleases`。
@@ -75,7 +75,7 @@ dsh plugin --profile web add @mars-sea/dsh-commandcode-provider@latest
 
 **更早的 dsh 版本**已不再支持：覆盖 dsh 0.1.7 的最后一个插件版本是 `0.11.17`，0.1.2–0.1.6 线的最后一个版本是 `0.11.11`，0.5.0 时代 Harness 线的最后一个版本是 `0.9.1` —— 三者都按精确版本安装，且都不再维护。
 
-> **pnpm 11 会拦下刚发布的新版本。** 它的 `minimumReleaseAge` 默认为 1440 分钟，发布不足一天的版本会被跳过，`@latest` 解析到**上一个**版本 —— 而且是静默的，命令照样以成功退出。想装 24 小时内发布的版本，必须写精确版本号：`@mars-sea/dsh-commandcode-provider@0.11.15`。这一点对每个 profile 都成立，包括下面的终端界面。
+> **pnpm 11 会拦下刚发布的新版本。** 它的 `minimumReleaseAge` 默认为 1440 分钟，发布不足一天的版本会被跳过，`@latest` 解析到**上一个**版本 —— 而且是静默的，命令照样以成功退出。想装 24 小时内发布的版本，必须写精确版本号：`@oleenwang/dsh-commandcode-provider@0.11.15`。这一点对每个 profile 都成立，包括下面的终端界面。
 
 > **DSH Desktop 0.2.2-rc.5（内置 `pnpm 11.28.5`）在非空 profile 下安装报错。** `0.19.2` 及更早版本的 peer 区间写法在与其他插件（如 `dsh-claude-style`）共存时，会被 `pnpm 11.28.5` 抹掉预发布标记并报 `ERR_PNPM_NO_MATCHING_VERSION`。请安装包含精确版本析取的新版本，或临时在 `~/.dsh/profiles/desktop` 下用 `pnpm@12` 安装。
 
@@ -88,8 +88,8 @@ dsh plugin --profile web add @mars-sea/dsh-commandcode-provider@latest
 **命令行（备用）** —— 用与安装时相同的 tag，然后重启 Web 应用。每个 profile 各自更新，终端界面有独立的插件列表：
 
 ```sh
-dsh plugin --profile web update @mars-sea/dsh-commandcode-provider@latest
-dsh plugin --profile dsh-tui update @mars-sea/dsh-commandcode-provider@latest
+dsh plugin --profile web update @oleenwang/dsh-commandcode-provider@latest
+dsh plugin --profile dsh-tui update @oleenwang/dsh-commandcode-provider@latest
 ```
 
 > `dsh plugin update` 是 pnpm 透传，不是宿主的插件更新链路；上文的 `minimumReleaseAge` 同样会让它静默跳过刚发布的版本，必要时写精确版本号。
@@ -116,7 +116,7 @@ cmd login        # macOS/Linux；Windows 原生版：cmdc login
 **每个 dsh profile 有独立的插件列表**，所以上面那条 Web 安装命令不会装到终端里 —— 还要把插件装进 `dsh-tui` profile，并写死精确版本号（新版本发布后的 24 小时内，只写包名或 `@latest` 会被静默解析到上一个版本，结果就是全新的终端安装既没有 `/settings` → Command Code 页面，也看不到任何 `commandcode` 模型）：
 
 ```sh
-dsh plugin --profile dsh-tui add @mars-sea/dsh-commandcode-provider@latest
+dsh plugin --profile dsh-tui add @oleenwang/dsh-commandcode-provider@latest
 ```
 
 之后在模型选择器里选，或者直接指定：
@@ -280,7 +280,7 @@ Command Code 可以让请求只经由「不留存提示词与回复、也不用�
 ## 关闭 / 卸载
 
 - **禁用**（不删除）：编辑你 profile 的 `cordis.patch.yml`，注释掉（或移除）`llm-commandcode` 行，或设置 `disabled: true`，然后重启。
-- **完全卸载**：`dsh plugin --profile web remove @mars-sea/dsh-commandcode-provider`。你在 dsh 凭据库和 `~/.commandcode/auth.json` 中的 API key 不会被改动。
+- **完全卸载**：`dsh plugin --profile web remove @oleenwang/dsh-commandcode-provider`。你在 dsh 凭据库和 `~/.commandcode/auth.json` 中的 API key 不会被改动。
 
 ## 开发
 
@@ -298,7 +298,7 @@ npm run build       # tsdown -> lib/
 
 ## 社区与反馈
 
-[GitHub 仓库](https://github.com/Mars-Sea/dsh-commandcode-provider) · [GitHub Releases](https://github.com/Mars-Sea/dsh-commandcode-provider/releases) · [npm 包](https://www.npmjs.com/package/@mars-sea/dsh-commandcode-provider) · [Linux.do 社区](https://linux.do/)
+[GitHub 仓库](https://github.com/Mars-Sea/dsh-commandcode-provider) · [GitHub Releases](https://github.com/Mars-Sea/dsh-commandcode-provider/releases) · [npm 包](https://www.npmjs.com/package/@oleenwang/dsh-commandcode-provider) · [Linux.do 社区](https://linux.do/)
 
 ## 许可证
 

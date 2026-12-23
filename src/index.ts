@@ -11,7 +11,7 @@
  *
  * ```yaml
  * - id: llm-commandcode
- *   name: "@mars-sea/dsh-commandcode-provider"
+ *   name: "@oleenwang/dsh-commandcode-provider"
  *   config:
  *     apiKeyEnv: COMMANDCODE_API_KEY
  * ```
