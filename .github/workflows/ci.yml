@@ -4,6 +4,9 @@ on:
   push:
     branches: [main]
   pull_request:
+  # Fork 仓库的 push 事件不会触发 workflow（GitHub 的安全限制），
+  # 所以 CI 还需要一个手动入口，否则这条流水线在 fork 上永远无法运行。
+  workflow_dispatch:
 
 permissions:
   contents: read

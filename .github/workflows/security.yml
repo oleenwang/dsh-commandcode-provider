@@ -4,6 +4,9 @@ on:
   push:
     branches: [main]
   pull_request:
+  # Fork 仓库的 push 事件不会触发 workflow（GitHub 的安全限制），
+  # 所以扫描还需要一个手动入口。
+  workflow_dispatch:
 
 permissions:
   contents: read
