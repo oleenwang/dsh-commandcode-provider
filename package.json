@@ -63,6 +63,7 @@
     "NOTICE"
   ],
   "scripts": {
+    "verify:live:openai": "node --import tsx scripts/verify-openai-live.mjs",
     "build": "tsdown",
     "prepare": "tsdown",
     "test:install": "node scripts/verify-isolated-install.mjs",

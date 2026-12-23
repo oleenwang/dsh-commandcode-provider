@@ -294,6 +294,17 @@ npm run test:maintenance  # Offline extractor, snapshot and release checks
 npm run build       # tsdown -> lib/
 ```
 
+To verify the plugin against the **real** upstream over the OpenAI-compatible
+channel (real model call, tool call, tool-result round trip, image input):
+
+```sh
+npm run verify:live:openai
+```
+
+The credential comes from `~/.commandcode/auth.json` (the official CLI auth
+file) or from the `COMMANDCODE_API_KEY` environment variable. The script only
+prints verdicts, event counts and request-shape summaries — never credentials.
+
 To try a local build in a profile: `dsh plugin --profile web add /path/to/dsh-commandcode-provider`. After changing `src/`, re-run `npm run build` and restart the app.
 
 The package exports the plugin root, `/client`, `/locale/*.json`, and `/package.json`. Source remains in the repository; the unpackaged `./src/*` export was removed. `npm run test:pack` checks declared entry points against the actual packed file list.

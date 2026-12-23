@@ -292,6 +292,14 @@ npm run test:maintenance  # 离线检查上游提取、模型快照及版本收�
 npm run build       # tsdown -> lib/
 ```
 
+要对着**真实**上游做 OpenAI 兼容通道的端到端验证（真实模型调用、工具调用、工具结果回传、图片输入）：
+
+```sh
+npm run verify:live:openai
+```
+
+凭据取自 `~/.commandcode/auth.json`（官方 CLI 的 auth 文件），也可用环境变量 `COMMANDCODE_API_KEY` 覆盖。脚本只输出判定、事件计数与请求体形状摘要，不打印凭据。
+
 在 profile 里试用本地构建：`dsh plugin --profile web add /path/to/dsh-commandcode-provider`。修改 `src/` 后需重新运行 `npm run build` 并重启应用。
 
 发布包提供插件根入口、`/client` 网页入口、`/locale/*.json` 语言包及 `/package.json` 元数据。源码只保存在仓库中；未发布的 `./src/*` 不再列入导出声明。`npm run test:pack` 根据实际打包文件核对入口。
