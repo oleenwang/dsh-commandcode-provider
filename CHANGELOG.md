@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- **DeepSeek Harness `0.4.0-alpha.1` support.** The desktop build runs `0.4.0-alpha.1`, and the plugin manager rejected this bundle because `engines.dsh` stopped before the `0.4` line. The range now admits `>=0.3.0-alpha.1 <0.5.0-0`, the `@deepseek-ai/dsh-*` peers list `0.4.0-alpha.1`, and `dsh.compatibility.dshReleases` records that release as `compatible`. **Verification**: the plugin loads on a real `0.4.0-alpha.1` host and completes a full CUA tool round trip through the provider; `npm run typecheck` exit 0; `npm test` pass.
+
 ## [0.21.5] - 2026-12-21
 
 ### Added

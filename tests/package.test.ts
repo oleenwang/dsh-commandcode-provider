@@ -63,7 +63,7 @@ test('every Harness peer uses the exact verified-release disjunction and dev mat
   // 每个分支都必须是「>=<该线已验证的预发布> <<同一 major.minor 的下一个 patch>-0」。
   const branches = engineRange.split(' || ').map(parseReleaseChannel)
   assert.ok(
-    branches.length >= 1 && branches.length <= 2,
+    branches.length >= 1 && branches.length <= 3,
     'declare at most the current minor and the one whose prereleases are verified',
   )
 
@@ -95,10 +95,11 @@ test('DSH compatibility records every verified release of the admitted channel r
   // 两份引擎矩阵使用这些已验证版本。2026-12-11 用 0.3.0-alpha.1 换掉了 0.2.3 的 alpha 线：0.2.3 仍属 alpha，0.2.2-rc.5 才是 latest。
   // 2026-12-17 补入 0.3.0-rc.3：引擎加载矩阵实跑通过后，才登记为 compatible。
   // 2026-12-18 补入 0.3.0-rc.4：引擎加载矩阵实跑通过后，才登记为 compatible。
+  // 2026-12-25 补入 0.4.0-alpha.1：桌面端 0.4.0-alpha.1 宿主实跑通过（加载 + CUA 工具往返 + 门禁），才登记为 compatible。
   const declared = Object.keys(pkg.dsh?.compatibility?.dshReleases ?? {})
   assert.deepEqual(
     [...declared].sort(),
-    ['0.2.2-rc.1', '0.2.2-rc.2', '0.2.2-rc.3', '0.2.2-rc.4', '0.2.2-rc.5', '0.3.0-alpha.1', '0.3.0-rc.1', '0.3.0-rc.2', '0.3.0-rc.3', '0.3.0-rc.4'],
+    ['0.2.2-rc.1', '0.2.2-rc.2', '0.2.2-rc.3', '0.2.2-rc.4', '0.2.2-rc.5', '0.3.0-alpha.1', '0.3.0-rc.1', '0.3.0-rc.2', '0.3.0-rc.3', '0.3.0-rc.4', '0.4.0-alpha.1'],
   )
 })
 
